@@ -1,0 +1,12 @@
+{
+  "rule": "Two requests cannot take the same last workshop seat",
+  "setup": "INSERT INTO public.events (id, title, category, description, starts_at, duration_minutes, venue, capacity, seats_remaining, published) VALUES ('race-workshop', 'Race workshop', 'Demo', 'Synthetic workshop', now() + interval '1 day', 60, 'Test venue', 2, 1, true); INSERT INTO public.workshop_bookings (event_id, request_id, attendee_email) VALUES ('race-workshop', '00000000-0000-4000-8000-000000000001', 'existing@example.com')",
+  "requests": [
+    { "statements": ["SELECT * FROM public.book_workshop('race-workshop', '00000000-0000-4000-8000-000000000002', 'a@example.com')"] },
+    { "statements": ["SELECT * FROM public.book_workshop('race-workshop', '00000000-0000-4000-8000-000000000003', 'b@example.com')"] }
+  ],
+  "invariant": "SELECT count(b.request_id) BETWEEN 1 AND 2 AND e.seats_remaining = e.capacity - count(b.request_id) FROM public.events e LEFT JOIN public.workshop_bookings b ON b.event_id = e.id WHERE e.id = 'race-workshop' GROUP BY e.id",
+  "isolation": ["read committed", "repeatable read", "serializable"],
+  "uncertain": true,
+  "notes": "Synthetic two-user example loading the shipped Supabase migrations. The SQL runner uses a privileged local database role. It checks capacity and inventory under bounded orders."
+}

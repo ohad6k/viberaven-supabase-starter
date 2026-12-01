@@ -33,7 +33,6 @@ jobs:
           test "$status" -le 1
   demo:
     name: Verify the booking fixture
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -60,6 +59,21 @@ jobs:
             const report = JSON.parse(readFileSync(process.argv[1], "utf8"));
             assert.equal(report.status, "broken");
             assert.equal(report.complete, true);
-            assert(report.broken > 0);
+            assert.equal(report.tested, 60);
+            assert.equal(report.broken, 24);
             console.log(report.rule + ": " + report.broken + " of " + report.tested + " tested orders broke the rule.");
           ' "$RUNNER_TEMP/demo-race.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Verify the shipped workshop booking function
+        run: |
+          npm run demo:race:fixed --silent > "$RUNNER_TEMP/fixed-race.json"
+          cat "$RUNNER_TEMP/fixed-race.json"
+          node --input-type=module -e '
+            import assert from "node:assert/strict";
+            import { readFileSync } from "node:fs";
+            const report = JSON.parse(readFileSync(process.argv[1], "utf8"));
+            assert.equal(report.status, "passed");
+            assert.equal(report.complete, true);
+            assert.equal(report.tested, 60);
+            assert.equal(report.broken, 0);
+            console.log(report.rule + ": " + report.broken + " of " + report.tested + " tested orders broke the rule.");
+          ' "$RUNNER_TEMP/fixed-race.json" | tee -a "$GITHUB_STEP_SUMMARY"
