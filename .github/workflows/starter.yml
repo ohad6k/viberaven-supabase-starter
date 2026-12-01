@@ -1,0 +1,62 @@
+name: Starter checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  advisory:
+    name: Advisory source check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install the pinned CLI outside the workspace
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir viberaven-tool
+          cd viberaven-tool
+          npm install --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org viberaven@1.20.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Review source without blocking the PR
+        continue-on-error: true
+        run: node "$RUNNER_TEMP/viberaven-tool/node_modules/@viberaven/cli/dist/cli.js" check --source-only
+  demo:
+    name: Verify the booking fixture
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Build the starter
+        run: npm ci && npm run build
+      - name: Catch the expected booking race
+        run: |
+          set +e
+          npx -y viberaven@1.20.0 race demo/capacity --json > "$RUNNER_TEMP/demo-race.json"
+          status=$?
+          set -e
+          cat "$RUNNER_TEMP/demo-race.json"
+          test "$status" -eq 1
+          node --input-type=module -e '
+            import assert from "node:assert/strict";
+            import { readFileSync } from "node:fs";
+            const report = JSON.parse(readFileSync(process.argv[1], "utf8"));
+            assert.equal(report.status, "broken");
+            assert.equal(report.complete, true);
+            assert(report.broken > 0);
+            console.log(report.rule + ": " + report.broken + " of " + report.tested + " tested orders broke the rule.");
+          ' "$RUNNER_TEMP/demo-race.json" | tee -a "$GITHUB_STEP_SUMMARY"

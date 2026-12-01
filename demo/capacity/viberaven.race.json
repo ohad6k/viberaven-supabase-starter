@@ -1,0 +1,12 @@
+{
+  "rule": "At most 2 bookings per event",
+  "setup": "INSERT INTO public.bookings VALUES ('existing', 'demo-event')",
+  "requests": [
+    { "statements": ["INSERT INTO public.bookings VALUES ('user-A', 'demo-event')"] },
+    { "statements": ["INSERT INTO public.bookings VALUES ('user-B', 'demo-event')"] }
+  ],
+  "invariant": "SELECT count(*) <= 2 FROM public.bookings WHERE event_id = 'demo-event'",
+  "isolation": ["read committed", "repeatable read", "serializable"],
+  "uncertain": true,
+  "notes": "Synthetic two-user example. Requests run as postgres and bypass ordinary RLS. Covers this SQL rule and bounded issue orders only, not live Auth, HTTP or a whole application's safety."
+}
