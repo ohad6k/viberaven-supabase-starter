@@ -30,7 +30,9 @@ jobs:
         run: |
           tool_dir=$(mktemp -d "$RUNNER_TEMP/viberaven-tool.XXXXXX")
           cd "$tool_dir"
-          export NPM_CONFIG_USERCONFIG=/dev/null NPM_CONFIG_GLOBALCONFIG=/dev/null
+          : > "$tool_dir/.npmrc-user"
+          : > "$tool_dir/.npmrc-global"
+          export NPM_CONFIG_USERCONFIG="$tool_dir/.npmrc-user" NPM_CONFIG_GLOBALCONFIG="$tool_dir/.npmrc-global"
           npm install --ignore-scripts --no-audit --no-fund --package-lock=false --registry=https://registry.npmjs.org "viberaven@$VR_VERSION"
           echo "VR_HELPER=$tool_dir/node_modules/@viberaven/cli/dist/github-ci.js" >> "$GITHUB_ENV"
           echo "VR_ENGINE=$(node -p 'require("./node_modules/viberaven/package.json").version')" >> "$GITHUB_ENV"
@@ -60,7 +62,9 @@ jobs:
         run: |
           tool_dir=$(mktemp -d "$RUNNER_TEMP/viberaven-tool.XXXXXX")
           cd "$tool_dir"
-          export NPM_CONFIG_USERCONFIG=/dev/null NPM_CONFIG_GLOBALCONFIG=/dev/null
+          : > "$tool_dir/.npmrc-user"
+          : > "$tool_dir/.npmrc-global"
+          export NPM_CONFIG_USERCONFIG="$tool_dir/.npmrc-user" NPM_CONFIG_GLOBALCONFIG="$tool_dir/.npmrc-global"
           npm install --ignore-scripts --no-audit --no-fund --package-lock=false --registry=https://registry.npmjs.org "viberaven@$VR_VERSION"
           echo "VR_HELPER=$tool_dir/node_modules/@viberaven/cli/dist/github-ci.js" >> "$GITHUB_ENV"
           echo "VR_ENGINE=$(node -p 'require("./node_modules/viberaven/package.json").version')" >> "$GITHUB_ENV"
@@ -97,7 +101,9 @@ jobs:
         run: |
           tool_dir=$(mktemp -d "$RUNNER_TEMP/viberaven-tool.XXXXXX")
           cd "$tool_dir"
-          export NPM_CONFIG_USERCONFIG=/dev/null NPM_CONFIG_GLOBALCONFIG=/dev/null
+          : > "$tool_dir/.npmrc-user"
+          : > "$tool_dir/.npmrc-global"
+          export NPM_CONFIG_USERCONFIG="$tool_dir/.npmrc-user" NPM_CONFIG_GLOBALCONFIG="$tool_dir/.npmrc-global"
           npm install --ignore-scripts --no-audit --no-fund --package-lock=false --registry=https://registry.npmjs.org "viberaven@$VR_VERSION"
           echo "VR_HELPER=$tool_dir/node_modules/@viberaven/cli/dist/github-ci.js" >> "$GITHUB_ENV"
           echo "VR_ENGINE=$(node -p 'require("./node_modules/viberaven/package.json").version')" >> "$GITHUB_ENV"
