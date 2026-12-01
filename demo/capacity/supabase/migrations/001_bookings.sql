@@ -1,3 +1,4 @@
+-- Synthetic booking-capacity regression fixture. This migration is for the offline demo.
 CREATE TABLE public.bookings (
   id text PRIMARY KEY,
   event_id text NOT NULL
