@@ -1,0 +1,97 @@
+name: PRFIX install proof
+on:
+  push:
+    branches: [fix/pr-check-workflow]
+    paths: [.github/workflows/prfix-install-proof.yml]
+permissions: {}
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      engine: ${{ steps.installed.outputs.engine }}
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install released VibeRaven outside the repository
+        working-directory: ${{ runner.temp }}
+        env:
+          VR_VERSION: ^1.20.0
+        run: |
+          tool_dir=$(mktemp -d "$RUNNER_TEMP/viberaven-tool.XXXXXX")
+          cd "$tool_dir"
+          : > "$tool_dir/.npmrc-user"
+          : > "$tool_dir/.npmrc-global"
+          export NPM_CONFIG_USERCONFIG="$tool_dir/.npmrc-user" NPM_CONFIG_GLOBALCONFIG="$tool_dir/.npmrc-global"
+          npm install --ignore-scripts --no-audit --no-fund --package-lock=false --registry=https://registry.npmjs.org "viberaven@$VR_VERSION"
+          echo "VR_HELPER=$tool_dir/node_modules/@viberaven/cli/dist/github-ci.js" >> "$GITHUB_ENV"
+          echo "VR_ENGINE=$(node -p 'require("./node_modules/viberaven/package.json").version')" >> "$GITHUB_ENV"
+      - name: Verify the installed helper and engine
+        id: installed
+        run: |
+          test -f "$VR_HELPER"
+          test -n "$VR_ENGINE"
+          printf "engine=%s\n" "$VR_ENGINE" >> "$GITHUB_OUTPUT"
+          printf "runner=%s image=%s node=%s npm=%s engine=%s\n" "$RUNNER_OS" "$ImageOS" "$(node --version)" "$(npm --version)" "$VR_ENGINE"
+
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: gate
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install released VibeRaven outside the repository
+        working-directory: ${{ runner.temp }}
+        env:
+          VR_VERSION: ${{ needs.gate.outputs.engine }}
+        run: |
+          tool_dir=$(mktemp -d "$RUNNER_TEMP/viberaven-tool.XXXXXX")
+          cd "$tool_dir"
+          : > "$tool_dir/.npmrc-user"
+          : > "$tool_dir/.npmrc-global"
+          export NPM_CONFIG_USERCONFIG="$tool_dir/.npmrc-user" NPM_CONFIG_GLOBALCONFIG="$tool_dir/.npmrc-global"
+          npm install --ignore-scripts --no-audit --no-fund --package-lock=false --registry=https://registry.npmjs.org "viberaven@$VR_VERSION"
+          echo "VR_HELPER=$tool_dir/node_modules/@viberaven/cli/dist/github-ci.js" >> "$GITHUB_ENV"
+          echo "VR_ENGINE=$(node -p 'require("./node_modules/viberaven/package.json").version')" >> "$GITHUB_ENV"
+      - name: Verify the installed helper and engine
+        id: installed
+        run: |
+          test -f "$VR_HELPER"
+          test -n "$VR_ENGINE"
+          printf "engine=%s\n" "$VR_ENGINE" >> "$GITHUB_OUTPUT"
+          printf "runner=%s image=%s node=%s npm=%s engine=%s\n" "$RUNNER_OS" "$ImageOS" "$(node --version)" "$(npm --version)" "$VR_ENGINE"
+
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: gate
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install released VibeRaven outside the repository
+        working-directory: ${{ runner.temp }}
+        env:
+          VR_VERSION: ${{ needs.gate.outputs.engine }}
+        run: |
+          tool_dir=$(mktemp -d "$RUNNER_TEMP/viberaven-tool.XXXXXX")
+          cd "$tool_dir"
+          : > "$tool_dir/.npmrc-user"
+          : > "$tool_dir/.npmrc-global"
+          export NPM_CONFIG_USERCONFIG="$tool_dir/.npmrc-user" NPM_CONFIG_GLOBALCONFIG="$tool_dir/.npmrc-global"
+          npm install --ignore-scripts --no-audit --no-fund --package-lock=false --registry=https://registry.npmjs.org "viberaven@$VR_VERSION"
+          echo "VR_HELPER=$tool_dir/node_modules/@viberaven/cli/dist/github-ci.js" >> "$GITHUB_ENV"
+          echo "VR_ENGINE=$(node -p 'require("./node_modules/viberaven/package.json").version')" >> "$GITHUB_ENV"
+      - name: Verify the installed helper and engine
+        id: installed
+        run: |
+          test -f "$VR_HELPER"
+          test -n "$VR_ENGINE"
+          printf "engine=%s\n" "$VR_ENGINE" >> "$GITHUB_OUTPUT"
+          printf "runner=%s image=%s node=%s npm=%s engine=%s\n" "$RUNNER_OS" "$ImageOS" "$(node --version)" "$(npm --version)" "$VR_ENGINE"
