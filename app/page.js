@@ -1,53 +1,24 @@
-import { createClient } from '@supabase/supabase-js';
+import { Catalog } from './catalog';
+import { database, databaseMode } from '../lib/database';
+import { demoEvents } from '../lib/events';
 
 export const dynamic = 'force-dynamic';
 
-async function sampleNotes() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return { state: 'setup' };
+export default async function Home() {
+  const mode = databaseMode();
+  if (mode === 'demo') return <Catalog events={demoEvents()} mode={mode} />;
+  if (mode === 'incomplete') return <Catalog events={[]} mode={mode} />;
 
   try {
-    const db = createClient(url, key, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    });
-    const { data, error } = await db.from('starter_notes').select('id,title,body').order('id').limit(10);
-    return error ? { state: 'unavailable' } : { state: 'ready', notes: data };
+    const db = database(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+    const { data, error } = await db.from('events')
+      .select('id,title,category,description,starts_at,duration_minutes,venue,image_key,seats_remaining,featured')
+      .gte('starts_at', new Date().toISOString())
+      .order('starts_at');
+    if (!error) return <Catalog events={data} mode={mode} />;
+    console.error('Workshop catalog query failed', error.code);
   } catch {
-    return { state: 'unavailable' };
+    console.error('Workshop catalog request failed');
   }
-}
-
-const repo = 'https://github.com/ohad6k/viberaven-supabase-starter';
-
-export default async function Home() {
-  const sample = await sampleNotes();
-
-  return (
-    <main>
-      <nav><a href="https://viberaven.dev">VibeRaven</a><a href={repo}>Source on GitHub ↗</a></nav>
-      <header>
-        <p className="stack">Next.js + Supabase</p>
-        <h1>Supabase<br />starter</h1>
-        <p>Read from Supabase and get advisory feedback on migration changes in GitHub.</p>
-      </header>
-      <div className="panels">
-        <section aria-labelledby="notes">
-          <h2 id="notes">Sample notes</h2>
-          {sample.state === 'setup' && <p>Add the Supabase URL and publishable key, then apply the starter migration.</p>}
-          {sample.state === 'unavailable' && <p>Could not read sample notes. Check your Supabase settings and migration.</p>}
-          {sample.state === 'ready' && (sample.notes.length ? <ul>{sample.notes.map(note => (
-            <li key={note.id}><strong>{note.title}</strong><br />{note.body}</li>
-          ))}</ul> : <p>The sample table is empty.</p>)}
-          <a href={repo + '#connect-supabase'}>Connect Supabase ↗</a>
-        </section>
-        <section aria-labelledby="race">
-          <h2 id="race">Booking race demo</h2>
-          <p>Test whether two requests can take the same last seat. The fixture runs in a local database.</p>
-          <pre><code>npm run demo:race</code></pre>
-          <a href={repo + '#reproduce-the-demo'}>Run the demo ↗</a>
-        </section>
-      </div>
-    </main>
-  );
+  return <Catalog events={[]} mode="unavailable" />;
 }

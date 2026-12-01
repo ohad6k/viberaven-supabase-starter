@@ -1,19 +1,27 @@
 {
-  "name": "viberaven-supabase-starter",
+  "name": "fieldwork-booking",
   "version": "0.1.0",
   "private": true,
-  "engines": { "node": "24.x" },
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "check": "npx -y viberaven@1.20.0 check --source-only --json",
-    "demo:race": "npx -y viberaven@1.20.0 race demo/capacity --json"
+    "demo:race": "npx -y viberaven@1.20.0 race demo/capacity --json",
+    "demo:race:fixed": "npx -y viberaven@1.20.0 race . --spec demo/capacity/viberaven.fixed-race.json --migrations supabase/migrations --json"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",
+    "lucide-react": "1.85.0",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "tailwindcss": "4.3.5"
   }
 }
