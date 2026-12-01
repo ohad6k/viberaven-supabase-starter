@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "check": "npx -y viberaven@1.20.0 check --source-only",
+    "check": "npx -y viberaven@1.20.0 check --source-only --json",
     "demo:race": "npx -y viberaven@1.20.0 race demo/capacity --json"
   },
   "dependencies": {

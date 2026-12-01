@@ -26,8 +26,11 @@ jobs:
         with:
           persist-credentials: false
       - name: Review source without blocking the PR
-        continue-on-error: true
-        run: node "$RUNNER_TEMP/viberaven-tool/node_modules/@viberaven/cli/dist/cli.js" check --source-only
+        run: |
+          status=0
+          node "$RUNNER_TEMP/viberaven-tool/node_modules/@viberaven/cli/dist/cli.js" check --source-only --json > "$RUNNER_TEMP/source-check.json" || status=$?
+          cat "$RUNNER_TEMP/source-check.json"
+          test "$status" -le 1
   demo:
     name: Verify the booking fixture
     if: github.event_name != 'pull_request'
