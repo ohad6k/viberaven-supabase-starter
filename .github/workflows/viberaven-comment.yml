@@ -26,7 +26,7 @@ jobs:
       - name: Install released VibeRaven outside the repository
         working-directory: ${{ runner.temp }}
         env:
-          VR_VERSION: ^1.20.0
+          VR_VERSION: 1.20.2
         run: |
           tool_dir=$(mktemp -d "$RUNNER_TEMP/viberaven-tool.XXXXXX")
           cd "$tool_dir"

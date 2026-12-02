@@ -45,12 +45,13 @@ If two requests read the last open seat before either writes a booking, both can
 | Implementation | Orders that broke the capacity rule |
 | --- | ---: |
 | Naive check-then-insert fixture | **24 of 60** |
+| Demo fixture with a per-event write lock | **0 of 60** |
 | Shipped `book_workshop` function, using the app migrations | **0 of 60** |
 
-`book_workshop` locks the event row with `SELECT … FOR UPDATE`, checks availability under the lock, and decrements inventory and records the booking in one transaction. A retry with the same request ID returns the existing confirmation. The race check ships with the template and runs in GitHub Actions.
+`book_workshop` locks the event row with `SELECT … FOR UPDATE`, checks availability under the lock, and decrements inventory and records the booking in one transaction. A retry with the same request ID returns the existing confirmation. The PR job **VibeRaven booking capacity** gates the current demo migrations. **Starter checks** also runs the original migration on its own as a control and verifies the shipped workshop function.
 
 ```sh
-npm run demo:race        # naive fixture: 24 broken orders, exit 1
+npm run demo:race        # current demo migrations: 0 broken orders, exit 0
 npm run demo:race:fixed  # shipped migration: 0 broken orders, exit 0
 ```
 
