@@ -9,9 +9,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "check": "npx -y viberaven@1.20.0 check --source-only --json",
-    "demo:race": "npx -y viberaven@1.20.0 race demo/capacity --json",
-    "demo:race:fixed": "npx -y viberaven@1.20.0 race . --spec demo/capacity/viberaven.fixed-race.json --migrations supabase/migrations --json"
+    "check": "npx -y viberaven@1.20.2 check --source-only --json",
+    "demo:race": "npx -y viberaven@1.20.2 race demo/capacity --json",
+    "demo:race:fixed": "npx -y viberaven@1.20.2 race . --spec demo/capacity/viberaven.fixed-race.json --migrations supabase/migrations --json"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",

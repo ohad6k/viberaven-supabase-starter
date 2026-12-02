@@ -21,7 +21,7 @@ jobs:
         run: |
           mkdir viberaven-tool
           cd viberaven-tool
-          npm install --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org viberaven@1.20.0
+          npm install --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org viberaven@1.20.2
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -45,12 +45,14 @@ jobs:
           package-manager-cache: false
       - name: Build the starter
         run: npm ci && npm run build
-      - name: Catch the expected booking race
+      - name: Verify the original check-then-insert fixture
+        shell: bash
         run: |
-          set +e
-          npx -y viberaven@1.20.0 race demo/capacity --json > "$RUNNER_TEMP/demo-race.json"
-          status=$?
-          set -e
+          baseline="$RUNNER_TEMP/booking-baseline"
+          mkdir -p "$baseline"
+          cp demo/capacity/supabase/migrations/001_bookings.sql "$baseline/"
+          status=0
+          npx -y viberaven@1.20.2 race demo/capacity --migrations "$baseline" --out "$RUNNER_TEMP/baseline-report.json" --json > "$RUNNER_TEMP/demo-race.json" || status=$?
           cat "$RUNNER_TEMP/demo-race.json"
           test "$status" -eq 1
           node --input-type=module -e '
@@ -64,6 +66,7 @@ jobs:
             console.log(report.rule + ": " + report.broken + " of " + report.tested + " tested orders broke the rule.");
           ' "$RUNNER_TEMP/demo-race.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Verify the shipped workshop booking function
+        shell: bash
         run: |
           npm run demo:race:fixed --silent > "$RUNNER_TEMP/fixed-race.json"
           cat "$RUNNER_TEMP/fixed-race.json"
